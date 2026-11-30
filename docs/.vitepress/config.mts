@@ -156,7 +156,15 @@ export default defineConfig({
               { text: '8.3 Meson', link: '/cpp-build/03-meson' },
             ],
           },
-          ...chapters.slice(8).map(({ text, link }) => ({ text, link })),
+          {
+            text: '第 9 章　C++的包管理和常用包简介',
+            collapsed: false,
+            items: [
+              { text: '本章导读', link: '/cpp-packages/' },
+              { text: '9.1 包管理与常用包', link: '/cpp-packages/01-packages' },
+            ],
+          },
+          ...chapters.slice(9).map(({ text, link }) => ({ text, link })),
         ],
       },
       {
