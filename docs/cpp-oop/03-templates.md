@@ -247,9 +247,9 @@ int main() {
 
 模板特化很像继承，但实际不是继承：模板特化不会继承通用模板的成员。因此，在使用模板特化时，需要为特化类型提供一个完整的实现，而不是依赖于通用模板的成员。
 
-### 概念特化
+### 受约束的成员函数
 
-概念特化指的是为满足某个概念的类型提供专门的实现。比如说，同样是那个 `Box<T>`，我们可以为满足某个概念的类型提供特化实现：
+`requires` 也可以直接约束某个成员函数，让它在类型满足条件时才参与重载决议。这**不是**模板特化，也不是“概念特化”；它只是给成员函数加了一个编译期约束。例如：
 
 ```cpp
 #include <concepts>
@@ -261,7 +261,7 @@ public:
     Box(T v) : value(v) {}
     T getValue() const { return value; }
 
-    void toggle() requires std::same_as<T, bool> { // 仅当 T 是 bool 时才启用
+    void toggle() requires std::same_as<T, bool> { // 仅当 T 是 bool 时才参与重载
         value = !value;
     }
 };

@@ -87,16 +87,13 @@ executable('app', 'main.cpp',
 
 Meson 拥有一个名为 Wrap 的内置依赖包管理器，类似于 CMake 的 `FetchContent`。当系统上没有安装某个依赖时，Meson 可以通过 Wrap 系统从网上下载并构建它。
 
-要使用它，你需要在项目根目录下创建一个 `subprojects` 目录，并在其中放置一个 `.wrap` 文件。例如 `subprojects/fmt.wrap`：
+最省事的方式是让 Meson 自己生成 Wrap 文件：
 
-```toml
-[wrap-file]
-directory = fmt-10.2.1
-source_url = https://github.com/fmtlib/fmt/releases/download/10.2.1/fmt-10.2.1.zip
-# source_hash = 填入该压缩包的实际 SHA-256
+```bash
+meson wrap install fmt
 ```
 
-> 实际使用时务必填写官方提供的 `source_hash`；上面的示例省略了它，只是为了不把占位哈希误当成真实值。
+它会在 `subprojects/` 下创建 `fmt.wrap`，其中包含正确的 `source_url`、`source_hash`；如果该项目需要打补丁，还会记录 `patch` 字段。手写 `.wrap` 时，`source_hash` 必须填写实际压缩包的 SHA-256，`patch` 必须指向真实存在的补丁文件；缺了哈希或补丁路径不对，Meson 会拒绝使用或得到错误内容。
 
 然后，在 `meson.build` 中，可以像查找系统库一样查找它：
 
@@ -108,10 +105,19 @@ fmt_dep = dependency('fmt', fallback: ['fmt', 'fmt_dep'])
 
 ## 选项和配置
 
-你可以使用 `option()` 函数为你的项目定义可配置的选项。
+选项必须写在项目根目录的 `meson_options.txt` 中（新版 Meson 也支持 `meson.options`），不能写在 `meson.build` 里：
 
 ```text
+# meson_options.txt
 option('use_feature_x', type : 'boolean', value : true, description : 'Enable feature X')
+```
+
+然后在 `meson.build` 里用 `get_option()` 读取：
+
+```text
+if get_option('use_feature_x')
+  # ...
+endif
 ```
 
 用户在配置时可以通过 `-D` 参数来修改这些选项的值：

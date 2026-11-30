@@ -19,7 +19,7 @@ STL 的容器分为三类：相同类型元素的容器、不同类型元素的�
 
 相同类型元素的容器最多，它们可以存储复数个相同类型的元素。
 
-- 顺序表：`std::array`、`std::vector`、`std::deque`、`std::list`、`std::forward_list`；
+- 顺序容器：`std::array`、`std::vector`（连续顺序表），`std::deque`（分段连续的双端队列），`std::list`、`std::forward_list`（链表）；
 - 关联容器：`std::set`、`std::map`、`std::multiset`、`std::multimap`；
 - 无序关联容器：`std::unordered_set`、`std::unordered_map`、`std::unordered_multiset`、`std::unordered_multimap`；
 - 容器适配器：`std::stack`、`std::queue`、`std::priority_queue`；
@@ -40,20 +40,20 @@ STL 的容器分为三类：相同类型元素的容器、不同类型元素的�
 | --- | --- | --- |
 | 顺序表（连续数组） | `std::array` | 编译期定长的小缓存：固定配置表、常量数据、小矩阵等。作为局部变量时通常分配在栈上 |
 | 顺序表（连续数组） | `std::vector` | 通用首选，尤其是频繁遍历、尾部增删的场景 |
-| 分块顺序表（分段连续） | `std::deque` | 两头进出、中间不常访问的场景，例如消息队列、撤销重做历史 |
-| 分块顺序表（分段连续） | `std::stack` | LIFO 逻辑，主要用于模拟递归等 |
-| 分块顺序表（分段连续） | `std::queue` | FIFO 逻辑，主要用于模拟缓存等 |
-| 带 SSO 的顺序表 | `std::string` | 一切文本处理。小字符串存在栈上，大字符串存在堆上；不修改时尽量声明为常量 |
+| 双端队列（分段连续） | `std::deque` | 两头进出、中间不常访问的场景，例如消息队列、撤销重做历史 |
+| 容器适配器（默认基于 `deque`） | `std::stack` | LIFO 逻辑，主要用于模拟递归等 |
+| 容器适配器（默认基于 `deque`） | `std::queue` | FIFO 逻辑，主要用于模拟缓存等 |
+| 字符串（连续存储，常带 SSO） | `std::string` | 一切文本处理。小字符串存在栈上，大字符串存在堆上；不修改时尽量声明为常量 |
 | 单链表（链式） | `std::forward_list` | 内存极度受限、中间插入删除、且无需反向遍历的海量节点 |
 | 双链表（链式） | `std::list` | 频繁中间插入和删除的场景，如 LRU 缓存 |
 | 红黑树 | `std::set` | 自动去重排序 |
 | 红黑树 | `std::map` | 有序键值字典 |
 | 红黑树 | `std::multiset` | 允许重复元素的有序集合，重复元素多时慎用 |
 | 红黑树 | `std::multimap` | 一般不推荐，建议回退到 `std::map` |
-| 哈希表（桶 + 链表/树） | `std::unordered_set` | 高频查找的快速去重和存在性查询 |
-| 哈希表（桶 + 链表/树） | `std::unordered_map` | 高频查找的键值对缓存，不关心顺序 |
-| 哈希表（桶 + 链表/树） | `std::unordered_multiset` | 允许重复元素的快速计数集合 |
-| 哈希表（桶 + 链表/树） | `std::unordered_multimap` | 一般不推荐，建议改用 `unordered_map<Key, vector<Value>>` |
+| 哈希桶 + 链表（实现相关） | `std::unordered_set` | 高频查找的快速去重和存在性查询 |
+| 哈希桶 + 链表（实现相关） | `std::unordered_map` | 高频查找的键值对缓存，不关心顺序 |
+| 哈希桶 + 链表（实现相关） | `std::unordered_multiset` | 允许重复元素的快速计数集合 |
+| 哈希桶 + 链表（实现相关） | `std::unordered_multimap` | 一般不推荐，建议改用 `unordered_map<Key, vector<Value>>` |
 | 堆（完全二叉树，数组存储） | `std::priority_queue` | 海量数据 top-k 筛选 |
 | 位集合（位压缩） | `std::bitset` | 编译期定长标志位，硬件场景常用 |
 | 位集合（位压缩） | `std::vector<bool>` | 动态大位图，多用于内存压缩；行为特殊，多线程下不要使用 |

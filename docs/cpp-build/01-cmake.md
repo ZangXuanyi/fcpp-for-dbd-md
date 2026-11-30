@@ -83,7 +83,7 @@ make
 
 当我们打开第二个构建实例的 `build` 目录时会发现，对比第一个实例的对应目录，里面多了两个文件：`libmath.a` 和 `libio.a`，它们是**静态**的库文件。这些库会在链接一步（CMake 的 `target_link_libraries` 命令）中被链接到可执行文件中。
 
-由于它们是静态链接库，所以在运行时不需要依赖这些库文件，所有的代码都已经被打包到可执行文件中。我们如果要分发软件，只需要分发这个可执行文件即可，而不需要分发这些静态链接库文件。实际工程中，有时还需链接 `libstdc++`、`glibc` 等库，需在 CMake 时加上 `-static-libstdc++ -static-libgcc` 参数，彻底静态链接这些库；也可以在 CMake 中对这些库的版本提出要求或检查，保证在运行时不会因为版本不匹配而出错。
+由于它们是静态链接库，所以在运行时不需要依赖这些库文件，所有的代码都已经被打包到可执行文件中。我们如果要分发软件，只需要分发这个可执行文件即可，而不需要分发这些静态链接库文件。实际工程中，程序通常还依赖 `libstdc++`、`libgcc` 和 `glibc`。`-static-libstdc++ -static-libgcc` 只会把前两者静态链接进来，**不会**静态链接 glibc；要让 glibc 也静态链接，需要 `-static`，并注意 glibc 在 NSS、`dlopen` 等场景下的限制。也可以在 CMake 中对这些库的版本提出要求或检查，保证运行时不会因为版本不匹配而出错。
 
 有时候，我们想写的是库而不是可执行文件。此时，有以下几种情况：
 
@@ -192,7 +192,7 @@ execute_process(COMMAND git rev-parse --short HEAD OUTPUT_VARIABLE GIT_HASH)
 message(STATUS "Current git hash: ${GIT_HASH}")
 ```
 
-一次可以同时执行许多命令，这些命令是进程级别并行的。
+`execute_process` 在**配置阶段**运行，不是构建阶段。一个 `execute_process` 里的多个 `COMMAND` 是管道关系：前一个命令的标准输出会接到后一个命令的标准输入，按顺序执行，不是并行。若希望多个外部任务并行，应当交给构建系统（如 `ExternalProject`、自定义目标）或分别启动进程，而不是指望 `execute_process` 自动并行。
 
 ### 输出信息到控制台上
 
@@ -264,12 +264,13 @@ install(DIRECTORY include/ DESTINATION include)
 
 ### 打包
 
-这个功能是专门给 Linux 的包管理器用的。CMake 可以将构建好的文件打包成 `.deb`、`.rpm` 等格式的安装包，方便用户安装和卸载。可以使用 `cpack` 命令来生成安装包，这需要在 CMake 中指定打包配置：
+CPack 是 CMake 自带的跨平台打包工具，可以生成 `.deb`、`.rpm`、`.zip`、`.tar.gz`、Windows 的 NSIS 安装包、macOS 的 DragNDrop 等多种格式，并不只针对 Linux。使用 `cpack` 命令生成安装包，需要在 CMake 中指定打包配置；其中 DEB 生成器要求提供维护者联系方式，否则会报错：
 
 ```cmake
 set(CPACK_GENERATOR "DEB;RPM")
 set(CPACK_PACKAGE_NAME "myproject")
 set(CPACK_PACKAGE_VERSION "1.0.0")
+set(CPACK_PACKAGE_CONTACT "you@example.com") # DEB 生成器需要
 include(CPack) # 让 CPack 读取上面的变量
 ```
 

@@ -90,25 +90,31 @@ while (!ready.load(std::memory_order_acquire));
 std::println("Data: {}", data); // 读取到的 data 是 42
 ```
 
-这个操作需要注意的另一点是：操作顺序不等于到达顺序。例如：
+这个操作需要注意的另一点是：`release`/`acquire` 能建立“生产者-消费者”的先后关系，但并不保证所有线程对两个独立变量的写入顺序有**相同的**观察结果。经典的例子是 IRIW（Independent Reads of Independent Writes）：
 
 ```cpp
-std::atomic<bool> x{false}, y{false};
+#include <atomic>
+#include <thread>
 
-// 线程甲
-x.store(true, std::memory_order_seq_cst);
-y.store(true, std::memory_order_seq_cst);
+std::atomic<int> x{0}, y{0};
 
-// 线程乙
-std::println("x: {}, y: {}", x.load(std::memory_order_seq_cst), y.load(std::memory_order_seq_cst));
+// 写线程 W1
+x.store(1, std::memory_order_seq_cst);
+// 写线程 W2
+y.store(1, std::memory_order_seq_cst);
+
+// 读线程 R1
+[[maybe_unused]] int r1 = x.load(std::memory_order_seq_cst);
+[[maybe_unused]] int r2 = y.load(std::memory_order_seq_cst);
+
+// 读线程 R2
+[[maybe_unused]] int r3 = y.load(std::memory_order_seq_cst);
+[[maybe_unused]] int r4 = x.load(std::memory_order_seq_cst);
 ```
 
-读到的 `y` 是 true，能否保证读到的 `x` 也是 true 呢？答案是分情况讨论：
+在 `seq_cst` 下，`r1 == 1 && r2 == 0` 和 `r3 == 1 && r4 == 0` **不能同时成立**；否则两个读线程对“先写 x 还是先写 y”会得出互相矛盾的结论，违反所有线程看到的单一全序。若把这里的 `seq_cst` 全部换成 `release`/`acquire`，这种结果则是允许的：`acquire`/`release` 只保证成对的同步关系，不保证跨线程的全局写顺序。
 
-- 如果是 `seq_cst`，那可以保证，因为它保证了所有线程看到的操作顺序一致；
-- 其他内存序不能保证。它们最多只能保证本线程的指令不重排，不保证另一个线程能感知到本线程内部两个不同变量的先后顺序。
-
-因此，如果对两个变量的操作顺序有强依赖，最省事的是全用 `seq_cst`，或者用 `release` 和 `acquire` 来保证数据的“生产者-消费者”关系，再或者使用内存栅栏（memory fence）来保证操作顺序。
+这里要把 IRIW 和“消息传递”（一个线程写数据、另一个线程读数据）区分开：消息传递用 `release`/`acquire` 就够了；IRIW 关心的是**多个写者、多个读者对多个独立变量的观察顺序**，这时才需要 `seq_cst`（或更强的栅栏）。另外，不要把多个读写在同一条 `std::println` 的实参里完成——函数实参的求值顺序未指定，那样写会让例子本身变得不可分析；上面的代码把每次读写拆成独立语句，正是为了避免这个问题。
 
 ### 信号量
 

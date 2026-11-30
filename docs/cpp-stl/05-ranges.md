@@ -95,11 +95,12 @@ int main() {
     print("Hello");                 // C 字符串
     std::string s = "World";
     print(s);                       // std::string
-    print(s.substr(0, 3));          // 临时 std::string，注意生命周期
+    std::string_view sv = s;
+    print(sv.substr(0, 3));         // 视图切片，O(1)；sv 不能比 s 活得久
 }
 ```
 
-在普通视图的基础上，字符串视图提供了更多的字符串操作方法，如 `substr()`、`find()`、`rfind()`、`starts_with()`、`ends_with()` 等。它们的时间复杂度和对应的 `std::string` 方法相同。
+在普通视图的基础上，字符串视图提供了更多的字符串操作方法，如 `substr()`、`find()`、`rfind()`、`starts_with()`、`ends_with()` 等。`substr()` 只调整指针和长度，是 $O(1)$；`find()`、`rfind()` 的最坏时间复杂度仍是 $O(n)$，与 `std::string` 的查找类似。不要把它们的复杂度一概而论。
 
 ## 视图操作（范围库）
 

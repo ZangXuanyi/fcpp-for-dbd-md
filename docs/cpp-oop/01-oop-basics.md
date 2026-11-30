@@ -283,6 +283,7 @@ int main() {
 
 ```cpp
 #include <algorithm>
+#include <utility>
 
 class MyClass {
     int* data;
@@ -296,9 +297,8 @@ public:
 
     MyClass& operator=(const MyClass& other) {
         if (this != &other) { // 防止自我赋值
-            delete[] data;    // 释放旧资源
-            data = new int[10]; // 分配新资源
-            std::copy(other.data, other.data + 10, data); // 拷贝
+            MyClass tmp(other);          // 先完整拷贝；失败时 *this 不变
+            std::swap(data, tmp.data);   // 再交换指针，旧资源随 tmp 析构释放
         }
         return *this;
     }
@@ -317,24 +317,17 @@ int main() {
 
 C++11 引入了移动语义，大大提高了性能。移动语义允许我们在不进行深拷贝的情况下，将资源从一个对象“移动”到另一个对象，从而避免了不必要的资源分配和释放。它主要用于临时对象被拷贝时，为避免深拷贝而进行。
 
-一般情况下，编译器会自动生成移动构造和移动赋值。下面是把编译器生成的行为展开写出来的样子：
+一般情况下，如果类没有自定义析构、拷贝等操作，编译器会自动生成移动构造和移动赋值。它们对每个成员执行移动：内置类型（如 `int`）就是拷贝，`std::vector`、`std::string` 等会调用自己的移动操作，源对象进入“有效但未指定”的状态。编译器**不会**自动把源对象的成员置为 0；`other.data = 0;` 是手写移动操作时常见的约定，不是编译器的行为。
 
 ```cpp
-class MyClass {
-    int data;
-public:
-    // 如果没有自定义析构、拷贝等，编译器会生成类似下面的移动操作
-    MyClass(MyClass&& other) noexcept : data(other.data) {
-        other.data = 0; // 移动后将源对象置为默认状态
-    }
+#include <vector>
 
-    MyClass& operator=(MyClass&& other) noexcept {
-        if (this != &other) {
-            data = other.data; // 移动数据
-            other.data = 0;    // 移动后将源对象置为默认状态
-        }
-        return *this;
-    }
+class MyClass {
+    std::vector<int> data;
+public:
+    MyClass() = default;
+    MyClass(MyClass&&) noexcept = default;
+    MyClass& operator=(MyClass&&) noexcept = default;
 };
 ```
 

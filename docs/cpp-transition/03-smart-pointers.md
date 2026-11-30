@@ -307,16 +307,21 @@ int&& rref5 = std::move(x); // 可以，std::move 将左值转换为右值
 
 那么这玩意有啥用呢，绑定一个行将就木的临时变量？
 
-它的第一个用途是搬运。举个例子：
+它的第一个用途是搬运。移动语义的典型场景，是把一个**已经存在的对象**的资源转交给另一个对象：
 
 ```cpp
 #include <string>
+#include <utility>
 
-std::string str1 = "Hello, ";
-std::string str2 = str1 + "World!";
+std::string str1 = "Hello, World!";
+std::string str2 = std::move(str1); // 把 str1 的资源交给 str2
 ```
 
-注意到右值 `str1 + "World!"` 是一个临时对象，它的生命周期只在这一行内。但如果想把这玩意拷贝进 `str2`，就会调用 `std::string` 的拷贝构造函数，进行一次深拷贝，效率不高。我们可以使用右值引用来实现“搬运”操作，从而避免不必要的拷贝：
+`std::move(str1)` 把 `str1` 转换为右值，触发 `std::string` 的移动构造函数；`str2` 接管 `str1` 的缓冲区，`str1` 进入“有效但未指定”的状态（通常为空，但标准不保证具体内容）。
+
+注意：`std::string str2 = str1 + "World!";` 在 C++17 起是**保证的拷贝消除**，临时对象会直接在 `str2` 的存储中构造，既没有拷贝也没有移动。因此它不适合用来引出移动语义。`std::move` 本身也不移动任何东西，它只是一个把左值转换为右值的类型转换。
+
+我们可以使用右值引用来实现自己的“搬运”操作，从而避免不必要的拷贝：
 
 ```cpp
 class MyString {

@@ -138,18 +138,18 @@ XMake 的官方仓库有着九百多个常用的库。第一次编译的时候�
 
 ### 交叉编译
 
-XMake 也支持交叉编译。我们可以通过 `set_toolchains` 来指定交叉编译工具链，然后通过 `set_arch` 来指定目标架构。比如：
+XMake 也支持交叉编译。`set_toolchains` 接受的是**已定义的工具链名**（内置或自定义），`"arm-linux-gnueabihf"` 并不是内置工具链名。通常先用 `set_arch` 指定目标架构，再选择内置的 `gcc` 工具链，并通过命令行或自定义 toolchain 提供交叉编译器前缀：
 
 ```lua
-set_toolchains("arm-linux-gnueabihf") -- 指定交叉编译工具链
-set_arch("arm")                       -- 指定目标架构为 arm
+set_arch("arm")
+set_toolchains("gcc") -- gcc 是内置工具链名；交叉编译器前缀需另行配置
 ```
 
-实际上，XMake 的“跨平台”是它的最大卖点之一。它的交叉编译非常简单，这也是它的底气。
+如果工具链名称是自定义的，需要先用 `toolchain("...")` 定义，再用 `set_toolchains("...")` 引用。具体的前缀、sysroot 等参数应通过 XMake 的交叉编译配置或自定义 toolchain 提供。
 
 ### 打包
 
-XMake 的打包功能是通过 `xmake package` 命令来实现的。它会根据 `xmake.lua` 中的配置，将构建好的文件打包成一个压缩包，方便分发和安装。可以先在 `xmake.lua` 中设置项目元信息：
+XMake 有两个容易混淆的命令：`xmake package` 生成的是安装包/包目录（供 `xmake install` 或包管理器使用），不是通用分发压缩包；要生成可分发的压缩包，应使用 `xmake pack`。可以先在 `xmake.lua` 中设置项目元信息：
 
 ```lua
 set_project("myproject")
@@ -162,7 +162,7 @@ set_homepage("https://github.com/myproject")
 随后运行：
 
 ```bash
-xmake package
+xmake pack
 ```
 
-就会生成一个压缩包，里面包含了构建好的文件和相关的元数据。用户可以通过解压缩这个压缩包来安装软件，也可以通过 `xmake install` 命令来安装软件。
+就会生成一个压缩包，里面包含构建好的文件和相关的元数据，适合直接分发。若要做安装包，则运行 `xmake package`，再用 `xmake install` 安装。

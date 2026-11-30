@@ -244,17 +244,23 @@ void linearSearch(const std::vector<int>& arr, int target) {
 
 ```text
 BidirectionalSearch(G, s, t):
-    初始化队列 Qs、Qt，集合 visited_s、visited_t
-    将 s 加入 Qs 和 visited_s
-    将 t 加入 Qt 和 visited_t
+    ds[s] = 0; dt[t] = 0
+    Qs = [s]; Qt = [t]
+    best = ∞
     while Qs 和 Qt 均非空:
-        从 Qs 取出一个节点扩展
-        如果该节点在 visited_t 中，返回路径
-        否则把邻居加入 Qs 和 visited_s
-        从 Qt 取出一个节点扩展
-        如果该节点在 visited_s 中，返回路径
-        否则把邻居加入 Qt 和 visited_t
+        if minDepth(Qs) + minDepth(Qt) + 1 >= best:
+            break   // 两侧 frontier 再走也不可能更短
+        选择较小的一侧，扩展完整的一层
+        for 每个弹出的节点 u:
+            for 每条边 (u, v):
+                if v 在另一侧的距离表中:
+                    best = min(best, ds[u] + 1 + dt[v])  // 或对称的 dt[u] + 1 + ds[v]
+                if v 尚未访问:
+                    记录距离并把 v 入队
+    return best
 ```
+
+只从两侧各弹出一个点、第一次相遇就返回，得到的只是“某条相遇路径”，不保证是全图最短。例如边为 `0-1, 0-3, 1-2, 1-3, 2-4, 3-4`、`s=0, t=4` 时，可能先沿 `0-1-2-4` 相遇而返回 3，但最短路是 `0-3-4`，长度为 2。上面的写法按层交替扩展，并用跨边候选更新 `best`，停止条件保证不会漏掉更短的路径。
 
 ### 二分搜索
 

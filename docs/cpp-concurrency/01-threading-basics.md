@@ -178,16 +178,20 @@ int main() {
 
 字越少，事越大。一千万个整数已经不是一般单线程程序能轻松应付的了。归并排序天生适合多线程：把数组分成两半，分别排序，再合并。递归到每段不超过 1000 个元素时，直接 `std::sort`。
 
+但要注意，不能真的让每个 1000 元素的段都去 `std::async`：一千万数据会创建约一万个线程，峰值可能达到数千，调度开销反而拖垮程序。下面的实现用 `depth` 限制异步递归的层数，把并发线程数控制在约 $2^{depth}$。
+
 ```cpp
 #include <algorithm>
+#include <bit>
 #include <future>
 #include <numeric>
 #include <print>
 #include <random>
+#include <thread>
 #include <vector>
 
-std::vector<int> parallel_merge_sort(std::vector<int>& arr) {
-    if (arr.size() <= 1000) {
+std::vector<int> parallel_merge_sort(std::vector<int>& arr, int depth) {
+    if (arr.size() <= 1000 || depth <= 0) {
         std::sort(arr.begin(), arr.end());
         return arr;
     }
@@ -196,9 +200,11 @@ std::vector<int> parallel_merge_sort(std::vector<int>& arr) {
     std::vector<int> left(arr.begin(), arr.begin() + mid);
     std::vector<int> right(arr.begin() + mid, arr.end());
 
-    // 左半异步，右半同步，防止线程数指数爆炸
-    auto left_future = std::async(std::launch::async, parallel_merge_sort, std::ref(left));
-    auto right_sorted = parallel_merge_sort(right);
+    // 只在前 depth 层异步，线程数上限约为 2^depth
+    auto left_future = std::async(std::launch::async, [&left, depth] {
+        return parallel_merge_sort(left, depth - 1);
+    });
+    auto right_sorted = parallel_merge_sort(right, depth - 1);
     auto left_sorted = left_future.get();
 
     std::vector<int> sorted(left_sorted.size() + right_sorted.size());
@@ -214,7 +220,11 @@ int main() {
     std::shuffle(arr.begin(), arr.end(), std::mt19937{std::random_device{}()});
     std::println("Array is shuffled!");
 
-    std::vector<int> sorted_arr = parallel_merge_sort(arr);
+    unsigned hw = std::thread::hardware_concurrency();
+    int depth = static_cast<int>(std::bit_width(hw == 0 ? 1u : hw)) - 1;
+    if (depth < 0) depth = 0;
+
+    std::vector<int> sorted_arr = parallel_merge_sort(arr, depth);
     std::println("{}", std::ranges::is_sorted(sorted_arr) ? "Array is sorted!" : "Array is NOT sorted!");
     return 0;
 }

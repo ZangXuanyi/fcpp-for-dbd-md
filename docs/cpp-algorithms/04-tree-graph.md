@@ -69,35 +69,36 @@ struct GraphNodeWithWeight { // 有向有权图
 邻接矩阵是一个二维数组，元素表示顶点之间是否有边。有向图的邻接矩阵一般不对称；无向图对称。
 
 ```cpp
+#include <optional>
 #include <vector>
 
 class GraphAdjacencyMatrix {
 public:
     explicit GraphAdjacencyMatrix(int numVertices)
         : numVertices(numVertices),
-          adjacencyMatrix(numVertices, std::vector<int>(numVertices, 0)) {}
+          adjacencyMatrix(numVertices, std::vector<std::optional<int>>(numVertices)) {}
 
-    void addEdge(int from, int to) {
-        adjacencyMatrix[from][to] = 1; // 有向图
-        // adjacencyMatrix[to][from] = 1; // 无向图
+    void addEdge(int from, int to, int weight = 1) {
+        adjacencyMatrix[from][to] = weight; // 有向图；weight 可以为 0 或负数
+        // adjacencyMatrix[to][from] = weight; // 无向图
     }
 
     bool hasEdge(int from, int to) const {
-        return adjacencyMatrix[from][to] != 0;
+        return adjacencyMatrix[from][to].has_value();
     }
 
     int at(int from, int to) const {
-        return adjacencyMatrix[from][to];
+        return *adjacencyMatrix[from][to];
     }
 
     int numVertices;
 
 private:
-    std::vector<std::vector<int>> adjacencyMatrix;
+    std::vector<std::vector<std::optional<int>>> adjacencyMatrix;
 };
 ```
 
-带权图可以用权重代替 1；含零权重的图可以用 `std::optional<int>` 表示权重，`std::nullopt` 表示没有边。
+矩阵元素用 `std::optional<int>`：`std::nullopt` 表示没有边，`0` 或负数都是合法权重。这样 Dijkstra、Bellman-Ford、Floyd 的示例才能构造带权图，包括负权边（Dijkstra 仍要求非负）。
 
 ### 邻接表法
 
@@ -389,7 +390,7 @@ std::optional<int> bellmanFord(const GraphAdjacencyMatrix& graph, int startVerte
 
 现在有一辆车从站点甲前往站点乙，一开始有电量 $k$。要求：全程 $k-\sum e \ge 0$。求最低的养护成本。
 
-**输入**：先是 1 行 5 个整数，表示站点数 $N$，路段数 $M$，起点站点编号 $S$，终点站点编号 $T$，初始电量 $k$。接下来有 $M$ 行，每行 4 个整数，表示路段的起点站点编号 $a_i$、终点 $b_i$、耗电量 $e_i$、养护成本 $c_i$。
+**输入**：先是 1 行 5 个整数，表示站点数 $N$，路段数 $M$，起点站点编号 $S$，终点站点编号 $T$，初始电量 $k$。接下来有 $M$ 行，每行 4 个整数，表示路段的起点站点编号 $a_i$、终点 $b_i$、耗电量 $e_i$、养护成本 $c_i$。保证图中不存在总耗电量为负的环（否则可以无限充电，SPFA 也可能无法终止）。
 
 **输出**：1 行 1 个整数，表示最低的养护成本。
 
@@ -416,6 +417,7 @@ bool canReachWithCost(const std::vector<std::vector<Edge>>& graph,
     const int INF = std::numeric_limits<int>::max();
     std::vector<int> dist(graph.size(), INF);
     std::vector<bool> inQueue(graph.size(), false);
+    std::vector<int> edgeCount(graph.size(), 0); // 当前最短路径的边数
     std::queue<int> q;
 
     dist[S] = 0;
@@ -432,6 +434,10 @@ bool canReachWithCost(const std::vector<std::vector<Edge>>& graph,
             if (dist[u] == INF) continue;
             if (dist[u] + edge.energy < dist[edge.to]) {
                 dist[edge.to] = dist[u] + edge.energy;
+                edgeCount[edge.to] = edgeCount[u] + 1;
+                if (edgeCount[edge.to] >= static_cast<int>(graph.size())) {
+                    return false; // 负环：本题保证不会出现，这里仍做保护
+                }
                 if (dist[edge.to] <= k && !inQueue[edge.to]) {
                     q.push(edge.to);
                     inQueue[edge.to] = true;
