@@ -135,7 +135,18 @@ export default defineConfig({
               { text: '6.2 视图和范围', link: '/cpp-stl/05-ranges' },
             ],
           },
-          ...chapters.slice(6).map(({ text, link }) => ({ text, link })),
+          {
+            text: '第 7 章　C++的多线程编程',
+            collapsed: false,
+            items: [
+              { text: '本章导读', link: '/cpp-concurrency/' },
+              { text: '7.1 多线程基础', link: '/cpp-concurrency/01-threading-basics' },
+              { text: '7.2 线程池与锁', link: '/cpp-concurrency/02-thread-pool' },
+              { text: '7.3 更多同步原语', link: '/cpp-concurrency/03-sync-primitives' },
+              { text: '7.4 无锁数据结构', link: '/cpp-concurrency/04-lock-free' },
+            ],
+          },
+          ...chapters.slice(7).map(({ text, link }) => ({ text, link })),
         ],
       },
       {
