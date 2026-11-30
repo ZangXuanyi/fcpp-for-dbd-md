@@ -92,7 +92,17 @@ export default defineConfig({
               { text: '2.4 函数', link: '/c-basics/04-functions' },
             ],
           },
-          ...chapters.slice(2).map(({ text, link }) => ({ text, link })),
+          {
+            text: '第 3 章　C的进阶',
+            collapsed: false,
+            items: [
+              { text: '本章导读', link: '/c-advanced/' },
+              { text: '3.1 C的内存模型', link: '/c-advanced/01-memory-model' },
+              { text: '3.2 指针', link: '/c-advanced/02-pointer' },
+              { text: '3.3 多文件编程与链接过程', link: '/c-advanced/03-multi-file' },
+            ],
+          },
+          ...chapters.slice(3).map(({ text, link }) => ({ text, link })),
         ],
       },
       {
