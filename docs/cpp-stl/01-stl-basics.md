@@ -94,7 +94,7 @@ std::for_each(vec.begin(), vec.end(), [](int x) { // 使用算法 std::for_each
 
 除了最基础的 `begin()` 和 `end()`，STL 的容器还提供了其他一些迭代器，如 `rbegin()`、`rend()`、`cbegin()`、`cend()`、`crbegin()`、`crend()` 等。带字母 `r` 的是反向迭代器，表示从后往前遍历；带字母 `c` 的是常量迭代器，表示不能修改元素的值。
 
-迭代器从底层实现上，分为随机访问迭代器和顺序访问迭代器。对于支持随机访问的数据类型，如顺序表，迭代器可以直接跳转到任意位置（即 `&vec[x] + y * sizeof(T)`）；而对于不支持随机访问的数据类型，如链表，迭代器必须一个一个从头遍历到尾，不能直接跳转到任意位置。
+迭代器从底层实现上，分为随机访问迭代器和顺序访问迭代器。对于支持随机访问的数据类型，如顺序表，迭代器可以直接跳转到任意位置（即 `&vec[x] + y`，指针加法会自动乘以 `sizeof(T)`）；而对于不支持随机访问的数据类型，如链表，迭代器必须一个一个从头遍历到尾，不能直接跳转到任意位置。
 
 对于绝大多数算法，有两种版本：第一种是利用迭代器的普通算法，另一种是约束版本的算法（C++20）。例如要在一个表中查找第一个等于 `x` 的元素：
 
@@ -227,12 +227,12 @@ std::copy(vec.begin(), vec.end(), std::ostream_iterator<int>(std::cout, " ")); /
 ```cpp
 std::vector<int> vec = {1, 2, 3, 4, 5};
 auto new_end = std::remove(vec.begin(), vec.end(), 3); // 移除所有等于 3 的元素，但不会真的移除
-std::println("{}", vec); // 输出 {1, 2, 4, 5, 5}，3 被覆盖了，但最后一个元素仍然存在（C++23）
+std::println("{}", vec); // 输出 [1, 2, 4, 5, 5]，3 被覆盖了，但最后一个元素仍然存在（C++23）
 vec.erase(new_end, vec.end()); // 真正移除逻辑结尾之后的元素
-std::println("{}", vec); // 输出 {1, 2, 4, 5}
+std::println("{}", vec); // 输出 [1, 2, 4, 5]
 ```
 
-因此，`std::remove` 经常会和 `std::erase` 一起使用，形成“擦除-移除惯用法”（Erase-Remove Idiom）。它的时间复杂度为 $O(n)$，其中 $n$ 是容器的大小。C++20 起也可以直接写 `std::erase(vec, 3)`。
+因此，`std::remove` 经常会和成员函数 `vec.erase` 一起使用，形成“擦除-移除惯用法”（Erase-Remove Idiom）。它的时间复杂度为 $O(n)$，其中 $n$ 是容器的大小。C++20 起也可以直接写 `std::erase(vec, 3)`。
 
 此外，还可以使用 `remove_if` 来移除满足某个条件的元素：
 
@@ -240,7 +240,7 @@ std::println("{}", vec); // 输出 {1, 2, 4, 5}
 std::vector<int> vec = {1, 2, 3, 4, 5};
 auto new_end = std::remove_if(vec.begin(), vec.end(), [](int x) { return x % 2 == 0; });
 vec.erase(new_end, vec.end()); // 真正移除逻辑结尾之后的元素
-std::println("{}", vec); // 输出 {1, 3, 5}
+std::println("{}", vec); // 输出 [1, 3, 5]
 ```
 
 <Box type="remark" title="迭代器失效">
@@ -299,7 +299,7 @@ bool contains(const std::vector<int>& vec, int x) {
 }
 ```
 
-这些算法都会寻找第一个满足特定条件的元素。如果要寻找最后一个，使用 `std::find_last`；如果要查找所有（并返回一个新的序列），使用 `copy_if`：
+这些算法都会寻找第一个满足特定条件的元素。如果要寻找最后一个，使用 `std::ranges::find_last`（C++23，返回子区间）；如果要查找所有（并返回一个新的序列），使用 `copy_if`：
 
 ```cpp
 const std::vector<int> vec = {1, 2, 3, 4, 5};
@@ -363,7 +363,7 @@ std::vector<int> vec = {5, 2, 3, 1, 4};
 std::sort(vec.begin(), vec.end()); // 升序排序
 std::sort(vec.begin(), vec.end(), std::greater<int>()); // 降序排序
 std::stable_sort(vec.begin(), vec.end(), [](int a, int b) { return a % 2 < b % 2; });
-// 奇数在前，偶数在后，相同奇偶性的元素保持相对顺序不变
+// 偶数在前，奇数在后，相同奇偶性的元素保持相对顺序不变
 ```
 
 检查一个数组是否按升序排列，可以使用 `std::is_sorted` 和 `std::is_sorted_until`。

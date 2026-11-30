@@ -21,7 +21,7 @@ const chapters = [
   { text: '第 7 章　C++的多线程编程', link: '/cpp-concurrency/' },
   { text: '第 8 章　C++的构建系统', link: '/cpp-build/' },
   { text: '第 9 章　C++的包管理和常用包简介', link: '/cpp-packages/' },
-  { text: '第 10 章　算法基础', link: '/algorithms/' },
+  { text: '第 10 章　算法基础', link: '/cpp-algorithms/' },
 ]
 
 export default defineConfig({

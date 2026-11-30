@@ -37,12 +37,12 @@ description: 哈希表、堆与优先队列、位集合、pair/tuple 与其他�
 
 constexpr std::size_t EXPECTED_MAX_SIZE = 1000000;
 std::unordered_set<int> uset;
-uset.reserve(EXPECTED_MAX_SIZE * 1.5); // 预分配桶，避免哈希表重分配
+uset.reserve(EXPECTED_MAX_SIZE); // 预分配桶，避免哈希表重分配
 ```
 
-这里乘 1.5 的主要原因是 C++ 的哈希表在填满 75% 时就会进行重分配，所以预分配时要留出一定的空间。
+`reserve(n)` 的语义就是“保证容纳 n 个元素而不超过 `max_load_factor()`”（libstdc++ 与 libc++ 默认都是 1.0），因此直接传入预期元素数即可，无需再乘系数。
 
-无序集合和无序映射的比较器要求是只实现相等和哈希即可。当你的类型不是预先定义的类型时，想把这种东西塞进无序集合和无序映射的键时，必须自己特化一个 `std::hash`：
+无序集合和无序映射的比较器要求是只实现相等和哈希即可。当你的类型不是预先定义的类型时，想把这种东西塞进无序集合和无序映射的键时，必须提供哈希函数（特化 `std::hash`，或像下面这样传入自定义哈希类型），并提供 `operator==`：
 
 ```cpp
 #include <cstddef>
@@ -52,6 +52,7 @@ uset.reserve(EXPECTED_MAX_SIZE * 1.5); // 预分配桶，避免哈希表重分�
 struct MyType {
     int a;
     std::string b;
+    bool operator==(const MyType&) const = default;
 };
 
 struct MyTypeHash {

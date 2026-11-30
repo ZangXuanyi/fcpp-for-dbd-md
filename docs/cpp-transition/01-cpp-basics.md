@@ -297,7 +297,7 @@ using Real = double;  // 使用 using 定义别名
 
 ### 常用属性标注
 
-属性（attribute）是写在声明或语句前面的 `[[...]]` 标注，用来给编译器提供额外信息。它们不是宏，也不是注释；标准属性由编译器识别，写错了通常会直接报错。下面是最常见的几个。
+属性（attribute）是写在声明或语句前面的 `[[...]]` 标注，用来给编译器提供额外信息。它们不是宏，也不是注释；标准属性由编译器识别；写错或不认识的属性通常会被忽略并给出警告（如 `-Wattributes`），而不是报错。下面是最常见的几个。
 
 #### `[[maybe_unused]]`
 
@@ -336,7 +336,7 @@ void demo() {
 }
 ```
 
-C++20 起可以带原因：`[[nodiscard("why")]]`。注意标准里的拼写是 `nodiscard`，不是 `no_discard`。标准库中不少函数（如 `std::vector::size`）也被标记为 `[[nodiscard]]`。
+C++20 起可以带原因：`[[nodiscard("why")]]`。注意标准里的拼写是 `nodiscard`，不是 `no_discard`。标准库中不少函数（如 `std::vector::empty`）也被标记为 `[[nodiscard]]`。
 
 #### `[[deprecated]]`
 

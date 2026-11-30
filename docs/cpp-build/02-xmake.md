@@ -107,7 +107,7 @@ XMake 的“规则”指的是一些预先定义的构建规则，通过 `add_ru
 ```lua
 rule("embed")
     set_extensions(".txt") -- 只处理 .txt 文件
-    on_build(function (target, sourcefile)
+    on_build_file(function (target, sourcefile, opt)
         -- 将文本文件嵌入到目标中
         os.cp(sourcefile, path.join(target:targetdir(), path.basename(sourcefile) .. ".bin"))
     end)
@@ -115,6 +115,7 @@ rule("embed")
 target("app")
     set_kind("binary")
     add_files("src/*.cpp")
+    add_files("src/*.txt") -- 规则只作用于加入目标的文件
     add_rules("embed") -- 添加自定义规则
 ```
 
