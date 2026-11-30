@@ -49,6 +49,6 @@ LaTeX 源稿逐章迁移。尚未迁移的章节会在首页与侧边栏中标�
 
 - 文字与插图：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 - 站点代码与插图源文件：[AGPL-3.0](./LICENSE)。
-- 原始 LaTeX 源码：[AGPL-3.0](https://github.com/ZangXuanyi/fcpp-for-dbd/blob/main/LICENSE)；其中的文字内容同样以 CC BY 4.0 发布。
+- 原始 LaTeX 源码：见[上游仓库](https://github.com/ZangXuanyi/fcpp-for-dbd)，其授权信息以该仓库为准。
 
 详见[版权与许可](https://book.realkawaiibaka.com/fcpp-for-dbd-md/licence.html)。

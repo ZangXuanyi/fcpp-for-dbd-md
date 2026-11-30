@@ -27,11 +27,11 @@ description: 本书文字与插图的 CC BY 4.0 许可、站点代码与 LaTeX �
 
 如果你修改本站代码并在网络上提供服务，需要按 AGPL-3.0 的要求公开对应的源代码。
 
-## 原始 LaTeX 源码：AGPL-3.0
+## 原始 LaTeX 源码
 
-本书的 LaTeX 源码（`.tex` 文件、构建脚本、插图源文件等）在上游仓库 [ZangXuanyi/fcpp-for-dbd](https://github.com/ZangXuanyi/fcpp-for-dbd) 以 **AGPL-3.0** 发布，完整协议文本见上游仓库根目录的 [LICENSE](https://github.com/ZangXuanyi/fcpp-for-dbd/blob/main/LICENSE)。
+本书的 LaTeX 源码（`.tex` 文件、图片等）在上游仓库 [ZangXuanyi/fcpp-for-dbd](https://github.com/ZangXuanyi/fcpp-for-dbd)。该仓库的授权信息请以其仓库为准；本站只覆盖 Markdown 内容与站点代码。
 
-书稿中的**文字与插图内容**同样以 CC BY 4.0 发布；AGPL-3.0 覆盖的是源码与构建脚本本身。两者相互独立。
+本站的**文字与插图**以 CC BY 4.0 发布，**站点代码**以 AGPL-3.0 发布，二者相互独立。
 
 ## 作者与反馈
 
