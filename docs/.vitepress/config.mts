@@ -164,7 +164,19 @@ export default defineConfig({
               { text: '9.1 包管理与常用包', link: '/cpp-packages/01-packages' },
             ],
           },
-          ...chapters.slice(9).map(({ text, link }) => ({ text, link })),
+          {
+            text: '第 10 章　算法基础',
+            collapsed: false,
+            items: [
+              { text: '本章导读', link: '/cpp-algorithms/' },
+              { text: '10.1 算法基础', link: '/cpp-algorithms/01-algorithm-basics' },
+              { text: '10.2 精确算法思想（上）', link: '/cpp-algorithms/02-exact-algorithms' },
+              { text: '10.2 精确算法思想（下）', link: '/cpp-algorithms/03-dp-backtracking' },
+              { text: '10.3 树和图的算法', link: '/cpp-algorithms/04-tree-graph' },
+              { text: '10.4 搜索和排序', link: '/cpp-algorithms/05-sort-search' },
+              { text: '10.5 近似算法与在线算法', link: '/cpp-algorithms/06-approx-online' },
+            ],
+          },
         ],
       },
       {
