@@ -146,7 +146,17 @@ export default defineConfig({
               { text: '7.4 无锁数据结构', link: '/cpp-concurrency/04-lock-free' },
             ],
           },
-          ...chapters.slice(7).map(({ text, link }) => ({ text, link })),
+          {
+            text: '第 8 章　C++的构建系统',
+            collapsed: false,
+            items: [
+              { text: '本章导读', link: '/cpp-build/' },
+              { text: '8.1 CMake', link: '/cpp-build/01-cmake' },
+              { text: '8.2 XMake', link: '/cpp-build/02-xmake' },
+              { text: '8.3 Meson', link: '/cpp-build/03-meson' },
+            ],
+          },
+          ...chapters.slice(8).map(({ text, link }) => ({ text, link })),
         ],
       },
       {
