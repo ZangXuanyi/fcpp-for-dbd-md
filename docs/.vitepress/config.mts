@@ -117,7 +117,10 @@ export default defineConfig({
   sitemap: {
     hostname: 'https://book.realkawaiibaka.com',
     transformItems(items) {
-      return items.map(item => ({ ...item, url: `${base}${item.url}`.replace(/\/{2,}/g, '/') }))
+      return items.map(item => ({
+        ...item,
+        url: item.url.startsWith('http') ? item.url : `${base}${item.url.replace(/^\/+/, '')}`,
+      }))
     },
   },
 })
