@@ -81,7 +81,18 @@ export default defineConfig({
               { text: '1.2 EC 范式', link: '/setup/02-ec' },
             ],
           },
-          ...chapters.slice(1).map(({ text, link }) => ({ text, link })),
+          {
+            text: '第 2 章　C语言入门',
+            collapsed: false,
+            items: [
+              { text: '本章导读', link: '/c-basics/' },
+              { text: '2.1 基本语法', link: '/c-basics/01-basic-syntax' },
+              { text: '2.2 控制程序的执行过程', link: '/c-basics/02-control-flow' },
+              { text: '2.3 复合数据结构', link: '/c-basics/03-compound-data' },
+              { text: '2.4 函数', link: '/c-basics/04-functions' },
+            ],
+          },
+          ...chapters.slice(2).map(({ text, link }) => ({ text, link })),
         ],
       },
       {

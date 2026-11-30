@@ -2,6 +2,7 @@ import DefaultTheme from 'vitepress/theme'
 import type { Theme } from 'vitepress'
 import { h } from 'vue'
 import Box from './components/Box.vue'
+import Exercise from './components/Exercise.vue'
 import Giscus from './components/Giscus.vue'
 import './styles/custom.css'
 
@@ -14,5 +15,6 @@ export default {
   },
   enhanceApp({ app }) {
     app.component('Box', Box)
+    app.component('Exercise', Exercise)
   },
 } satisfies Theme

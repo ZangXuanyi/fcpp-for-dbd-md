@@ -61,6 +61,86 @@ html.dark .fai-box--remark { --fai-c: #d9bd62; }
 html.dark .fai-box--intro { --fai-c: #7fc9a0; }
 html.dark .fai-box--proof { --fai-c: #e57a6d; }
 
+/* ---------- 练习题：答案默认折叠，按钮展开 ---------- */
+.fai-exercise {
+  --fai-exercise-c: #2c808c;
+  margin: 1.5rem 0;
+  border: 1px solid color-mix(in srgb, var(--fai-exercise-c) 35%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--fai-exercise-c) 4%, transparent);
+  scroll-margin-top: calc(var(--vp-nav-height) + 1rem);
+}
+
+html.dark .fai-exercise {
+  --fai-exercise-c: #6fc3cf;
+}
+
+.fai-exercise__title {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+  color: var(--fai-exercise-c);
+  background: color-mix(in srgb, var(--fai-exercise-c) 8%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--fai-exercise-c) 20%, transparent);
+}
+
+.fai-exercise__body {
+  padding: 0.9rem 1rem;
+}
+
+.fai-exercise__body > :first-child {
+  margin-top: 0;
+}
+
+.fai-exercise__body > :last-child {
+  margin-bottom: 0;
+}
+
+.fai-exercise__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 1rem 1rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--fai-exercise-c);
+  border-radius: 999px;
+  color: var(--fai-exercise-c);
+  background: transparent;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.fai-exercise__toggle:hover {
+  background: color-mix(in srgb, var(--fai-exercise-c) 10%, transparent);
+}
+
+.fai-exercise__toggle:focus-visible {
+  outline: 2px solid var(--fai-exercise-c);
+  outline-offset: 2px;
+}
+
+.fai-exercise__toggle-mark {
+  font-weight: 700;
+}
+
+.fai-exercise__answer {
+  margin: 0 1rem 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px dashed color-mix(in srgb, var(--fai-exercise-c) 35%, transparent);
+  border-radius: 6px;
+  background: var(--vp-c-bg);
+}
+
+.fai-exercise__answer > :first-child {
+  margin-top: 0;
+}
+
+.fai-exercise__answer > :last-child {
+  margin-bottom: 0;
+}
+
 /* ---------- 插图 ---------- */
 figure.fai-fig {
   margin: 1.75rem 0;
