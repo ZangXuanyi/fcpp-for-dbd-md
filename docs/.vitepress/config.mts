@@ -102,7 +102,18 @@ export default defineConfig({
               { text: '3.3 多文件编程与链接过程', link: '/c-advanced/03-multi-file' },
             ],
           },
-          ...chapters.slice(3).map(({ text, link }) => ({ text, link })),
+          {
+            text: '第 4 章　从C到C++',
+            collapsed: false,
+            items: [
+              { text: '本章导读', link: '/cpp-transition/' },
+              { text: '4.1 从C到C++的过渡（上）', link: '/cpp-transition/01-cpp-basics' },
+              { text: '4.1 从C到C++的过渡（下）', link: '/cpp-transition/02-cpp-modern' },
+              { text: '4.2 智能指针和引用', link: '/cpp-transition/03-smart-pointers' },
+              { text: '4.3 异常及其处理', link: '/cpp-transition/04-exceptions' },
+            ],
+          },
+          ...chapters.slice(4).map(({ text, link }) => ({ text, link })),
         ],
       },
       {
