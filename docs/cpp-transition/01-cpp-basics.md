@@ -223,21 +223,22 @@ class Derived : public Base {};
 
 int main() {
     double d = 3.14;
-    int i1 = static_cast<int>(d);
-    int i2 = (int)d;
+    [[maybe_unused]] int i1 = static_cast<int>(d);
+    [[maybe_unused]] int i2 = (int)d;
     const int c = 42;
-    int* p = const_cast<int*>(&c);
+    [[maybe_unused]] int* p = const_cast<int*>(&c);
     // *p = 100; // 未定义行为：c 本身是 const 对象
 
     Base* b = new Derived();
-    Derived* d1 = dynamic_cast<Derived*>(b); // 安全的向下转换
-    Derived* d2 = static_cast<Derived*>(b);  // 不做运行时检查
-    uintptr_t ptr = reinterpret_cast<uintptr_t>(b); // 重新解释地址
-    (void)i1; (void)i2; (void)p; (void)d1; (void)d2; (void)ptr;
+    [[maybe_unused]] Derived* d1 = dynamic_cast<Derived*>(b); // 安全的向下转换
+    [[maybe_unused]] Derived* d2 = static_cast<Derived*>(b);  // 不做运行时检查
+    [[maybe_unused]] uintptr_t ptr = reinterpret_cast<uintptr_t>(b); // 重新解释地址
     delete b;
     return 0;
 }
 ```
+
+这段代码里第一次出现了 `[[maybe_unused]]`。它是 C++17 的属性标注，意思是“这个变量/参数可能不会被用到，请不要因此发出 `-Wunused-variable` 或 `-Wunused-parameter` 警告”。开启 `-Wall` 时，未使用的局部变量会触发警告；加上 `[[maybe_unused]]` 就可以明确表达“我知道它没被用到，这是有意的”。C++14 及以前没有这个属性，通常用 `(void)value;` 来抑制警告；C++17 起应优先使用 `[[maybe_unused]]`。
 
 `dynamic_cast` 需要基类是多态类型（至少有一个虚函数），并且需要 RTTI 支持；它比 `static_cast` 更安全，但也有运行时开销。
 
@@ -293,3 +294,112 @@ using Real = double;  // 使用 using 定义别名
 ```
 
 `using` 的语法更直观，也更适合模板别名，现代 C++ 更推荐使用 `using`。
+
+### 常用属性标注
+
+属性（attribute）是写在声明或语句前面的 `[[...]]` 标注，用来给编译器提供额外信息。它们不是宏，也不是注释；标准属性由编译器识别，写错了通常会直接报错。下面是最常见的几个。
+
+#### `[[maybe_unused]]`
+
+C++17 引入，可以标注变量、函数参数、函数、类、结构化绑定等，表示“它可能不被使用，不要为此报警”。
+
+```cpp
+#include <iostream>
+
+int compute(int x, [[maybe_unused]] int mode) {
+    return x * 2;
+}
+
+int main() {
+    [[maybe_unused]] int unused = 42;
+    std::cout << compute(3, 0) << std::endl;
+    return 0;
+}
+```
+
+C++14 及以前没有这个属性，常见写法是 `(void)unused;`；它只是把变量“用”一下，从而骗过警告。C++17 起优先用 `[[maybe_unused]]`，语义更清楚。
+
+#### `[[nodiscard]]`
+
+C++17 引入，用于函数、类型或枚举，表示“返回值不应该被忽略”。如果调用者丢弃了返回值，编译器会发出警告。
+
+```cpp
+[[nodiscard]] int read_value();
+
+struct Container {
+    [[nodiscard]] bool empty() const;
+};
+
+void demo() {
+    read_value();          // 警告：忽略了 [[nodiscard]] 返回值
+    if (read_value() == 0) { /* ... */ } // 正确
+}
+```
+
+C++20 起可以带原因：`[[nodiscard("why")]]`。注意标准里的拼写是 `nodiscard`，不是 `no_discard`。标准库中不少函数（如 `std::vector::size`）也被标记为 `[[nodiscard]]`。
+
+#### `[[deprecated]]`
+
+C++14 引入，表示“这个接口已废弃，不建议继续使用”。使用被标注的实体时，编译器会给出警告；它不会阻止编译（除非你把警告当成错误）。
+
+```cpp
+[[deprecated("use new_api() instead")]] void old_api();
+
+void new_api();
+```
+
+给旧接口保留 `[[deprecated]]` 一段时间，可以让调用者逐步迁移，而不是突然编译失败。
+
+#### `[[noreturn]]`
+
+C++11 引入，表示函数不会正常返回。例如 `std::exit`、`std::abort` 或自定义的 `fatal()`。编译器知道调用后不会继续执行，有助于优化和消除“缺少 return”的警告。
+
+```cpp
+[[noreturn]] void fatal(const char* message);
+```
+
+被标注的函数不能正常返回；如果它真的返回了，行为是未定义的。
+
+#### `[[fallthrough]]`
+
+C++17 引入，用在 `switch` 中，表示“这里故意贯穿到下一个 `case`”。它可以避免 `-Wimplicit-fallthrough` 警告。
+
+```cpp
+void f(int x) {
+    switch (x) {
+    case 1:
+        // ...
+        [[fallthrough]];
+    case 2:
+        // ...
+        break;
+    }
+}
+```
+
+#### `[[likely]]` / `[[unlikely]]`
+
+C++20 引入，用于分支提示，告诉编译器哪个分支更可能被执行。它们只是优化提示，不应该改变程序逻辑，也不要滥用。
+
+```cpp
+void g(bool ok) {
+    if (ok) [[likely]] {
+        // 常见路径
+    } else {
+        // 罕见路径
+    }
+}
+```
+
+#### 版本与写法速查
+
+| 属性 | 标准 | 常见用途 |
+| --- | --- | --- |
+| `[[noreturn]]` | C++11 | 函数不会正常返回 |
+| `[[deprecated]]` | C++14 | 标记废弃接口 |
+| `[[maybe_unused]]` | C++17 | 抑制未使用变量/参数警告 |
+| `[[nodiscard]]` | C++17 | 返回值不应被忽略 |
+| `[[fallthrough]]` | C++17 | 标明 `switch` 的有意贯穿 |
+| `[[likely]]` / `[[unlikely]]` | C++20 | 分支预测提示 |
+
+标准属性都使用 `[[...]]` 语法；`__attribute__((...))`、`__declspec(...)` 等是编译器扩展，不属于标准 C++。写跨平台代码时，优先使用标准属性。

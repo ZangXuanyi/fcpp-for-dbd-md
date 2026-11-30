@@ -250,8 +250,7 @@ enum class Color : std::uint8_t { RED, GREEN = 5, BLUE };
 
 int main() {
     Color c = Color::RED; // 使用作用域限定符访问枚举成员
-    int value = static_cast<int>(c); // 将枚举类型转换为整数类型，不再接受隐式转换
-    (void)value;
+    [[maybe_unused]] int value = static_cast<int>(c); // 将枚举类型转换为整数类型，不再接受隐式转换
     return 0;
 }
 ```
@@ -273,9 +272,8 @@ C++ 风格的数组在 STL 中定义，分为静态（编译时确定）和动�
 
 int main() {
     std::array<int, 5> arr = {1, 2, 3, 4, 5}; // 定义一个包含 5 个整数的静态数组
-    int a = arr[0]; // 访问数组元素
-    int b = arr.at(0); // 更建议的写法
-    (void)a; (void)b;
+    [[maybe_unused]] int a = arr[0]; // 访问数组元素
+    [[maybe_unused]] int b = arr.at(0); // 更建议的写法
     return 0;
 }
 ```
@@ -309,11 +307,10 @@ void bar(int arr[10]) {
 int main() {
     std::vector<int> vec = {1, 2, 3, 4, 5}; // 定义一个包含 5 个整数的动态数组
     vec.push_back(6); // 在数组末尾添加一个元素
-    int a = vec[0]; // 访问数组元素
-    int b = vec.at(0); // 更建议的写法
+    [[maybe_unused]] int a = vec[0]; // 访问数组元素
+    [[maybe_unused]] int b = vec.at(0); // 更建议的写法
     vec.pop_back(); // 删除数组末尾的元素
-    vec.size(); // 获取数组的大小
-    (void)a; (void)b;
+    [[maybe_unused]] auto size = vec.size(); // 获取数组的大小
     return 0;
 }
 ```
@@ -331,8 +328,8 @@ C++ 风格的字符串是 `std::string`，它是一个复杂类，提供了丰�
 int main() {
     std::string str = "Hello, World!"; // 定义一个字符串
     str += " How are you?"; // 字符串拼接
-    char c = str[0]; // 访问字符串中的字符
-    char d = str.at(0); // 更建议的写法
+    [[maybe_unused]] char c = str[0]; // 访问字符串中的字符
+    [[maybe_unused]] char d = str.at(0); // 更建议的写法
     std::cout << str << std::endl; // 输出字符串
     std::cout << str.size() << std::endl; // 获取字符串长度
     std::cout << str.substr(0, 5) << std::endl; // 获取子字符串，从索引 0 开始，长度为 5
@@ -340,7 +337,6 @@ int main() {
     str.replace(7, 5, "C++"); // 替换子字符串，从索引 7 开始，长度为 5，替换为 "C++"
     str.erase(5, 7); // 删除子字符串，从索引 5 开始，长度为 7
     str.clear(); // 清空字符串
-    (void)c; (void)d;
     return 0;
 }
 ```
@@ -477,8 +473,7 @@ C++ 允许使用匿名函数（闭包），也称为 lambda 表达式。匿名�
 ```cpp
 int main() {
     auto add = [](int a, int b) { return a + b; }; // 定义一个匿名函数并赋值给变量 add
-    int result = add(3, 4); // 调用匿名函数，result 的值为 7
-    (void)result;
+    [[maybe_unused]] int result = add(3, 4); // 调用匿名函数，result 的值为 7
     return 0;
 }
 ```
@@ -517,8 +512,7 @@ public:
 
 int main() {
     std::function<int(int, int)> func = [](int a, int b) { return a + b; };
-    int result = func(3, 4); // 调用匿名函数，result 的值为 7
-    (void)result;
+    [[maybe_unused]] int result = func(3, 4); // 调用匿名函数，result 的值为 7
     return 0;
 }
 ```

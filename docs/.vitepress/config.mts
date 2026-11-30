@@ -113,7 +113,17 @@ export default defineConfig({
               { text: '4.3 异常及其处理', link: '/cpp-transition/04-exceptions' },
             ],
           },
-          ...chapters.slice(4).map(({ text, link }) => ({ text, link })),
+          {
+            text: '第 5 章　C++的面向对象编程与泛型编程',
+            collapsed: false,
+            items: [
+              { text: '本章导读', link: '/cpp-oop/' },
+              { text: '5.1 面向对象编程（上）', link: '/cpp-oop/01-oop-basics' },
+              { text: '5.1 面向对象编程（下）', link: '/cpp-oop/02-oop-inheritance' },
+              { text: '5.2 泛型编程与概念', link: '/cpp-oop/03-templates' },
+            ],
+          },
+          ...chapters.slice(5).map(({ text, link }) => ({ text, link })),
         ],
       },
       {
