@@ -123,7 +123,19 @@ export default defineConfig({
               { text: '5.2 泛型编程与概念', link: '/cpp-oop/03-templates' },
             ],
           },
-          ...chapters.slice(5).map(({ text, link }) => ({ text, link })),
+          {
+            text: '第 6 章　STL、区间和视图',
+            collapsed: false,
+            items: [
+              { text: '本章导读', link: '/cpp-stl/' },
+              { text: '6.1 C++的STL（一）', link: '/cpp-stl/01-stl-basics' },
+              { text: '6.1 C++的STL（二）', link: '/cpp-stl/02-sequence-containers' },
+              { text: '6.1 C++的STL（三）', link: '/cpp-stl/03-red-black-tree' },
+              { text: '6.1 C++的STL（四）', link: '/cpp-stl/04-hash-heap-misc' },
+              { text: '6.2 视图和范围', link: '/cpp-stl/05-ranges' },
+            ],
+          },
+          ...chapters.slice(6).map(({ text, link }) => ({ text, link })),
         ],
       },
       {
