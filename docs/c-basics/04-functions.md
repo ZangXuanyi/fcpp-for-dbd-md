@@ -24,7 +24,7 @@ return_type function_name(parameter_list) {
 
 函数原型是函数的声明，类似前文中的“有一个人叫张三”。如果函数的定义在调用之前，函数原型可以省略；如果函数的定义在调用之后，必须提供函数原型，以便编译器知道函数的存在和参数类型。
 
-`return_type` 可以是任何基本数据类型，也可以是结构体、数组等复杂类型。如果函数不返回任何值，可以使用 `void` 作为返回类型。除非 `return_type` 是 `void`，否则函数必须使用 `return` 语句返回一个与返回类型匹配的值。
+`return_type` 可以是任何基本数据类型，也可以是结构体、指针等类型（但不能是数组）。如果函数不返回任何值，可以使用 `void` 作为返回类型。除非 `return_type` 是 `void`，否则函数必须使用 `return` 语句返回一个与返回类型匹配的值。
 
 函数的参数列表可以为空，也可以包含多个参数，每个参数都需要指定类型和名称。
 
@@ -175,7 +175,7 @@ int fibonacci(int n, int memo[]) {
 int main() {
     int n;
     scanf("%d", &n);
-    int memo[1000]; // 假设 n < 1000
+    int memo[1000]; // 假设 n ≤ 45，否则结果超出 int 范围
     for (int i = 0; i <= n; i++)
         memo[i] = -1; // 初始化数组
     printf("%d\n", fibonacci(n, memo));
@@ -188,7 +188,7 @@ int main() {
 ```c
 #include <stdio.h>
 
-int memo[500] = {0}; // 假设 n 不会超过 499
+int memo[500] = {0}; // 假设 n ≤ 45，否则结果超出 int 范围
 
 void fib_iter(int n) {
     memo[0] = 1;

@@ -30,7 +30,6 @@ C++ 没有官方的运行时（Runtime）。这导致 C++ 的 ABI 随着编译�
 并在 CMake 中添加头文件搜索路径：
 
 ```cmake
-add_subdirectory(third_party)
 target_include_directories(my_project PRIVATE third_party)
 ```
 
@@ -126,8 +125,8 @@ CMakeToolchain
 然后构建：
 
 ```bash
-conan install . --build=missing -s build_type=Release
-cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=build/conan_toolchain.cmake
+conan install . --output-folder=build --build=missing -s build_type=Release
+cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=build/conan_toolchain.cmake -DCMAKE_BUILD_TYPE=Release
 ```
 
 Conan 的好处是支持多种构建系统和平台，包括 Make、Meson、Bazel 等；二进制包仓库丰富；支持版本锁定等。缺点是 `conanfile` 和 `CMakeLists.txt` 需要手动维护和同步，比较麻烦。
@@ -152,7 +151,7 @@ conda install -c conda-forge fmt nlohmann_json
 | `nlohmann/json` | 单头文件 JSON 解析与生成 | 单头文件 / vcpkg / Conan |
 | `spdlog` | 高性能日志库 | vcpkg / Conan / 源码 |
 | Boost | 准标准库：智能指针、容器、图、网络、序列化等 | 系统包 / vcpkg / Conan |
-| Eigen | 线性代数、矩阵与向量运算 | 单头文件 / 系统包 |
+| Eigen | 线性代数、矩阵与向量运算 | 纯头文件 / 系统包 |
 | OpenCV | 计算机视觉与图像处理 | 系统包 / vcpkg / 源码 |
 | protobuf | 结构化数据序列化与 RPC 基础 | 系统包 / vcpkg / Conan |
 | gRPC | 高性能 RPC 框架 | vcpkg / Conan / 源码 |

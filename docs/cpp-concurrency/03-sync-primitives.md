@@ -58,10 +58,10 @@ counter = -counter; // 事务性不安全：读和写之间可能被其他线程
 std::atomic<int> counter(0);
 
 int expected = counter.load();
-int desired = expected + 1;
+int desired = -expected;
 while (!counter.compare_exchange_weak(expected, desired)) {
    // 失败时 expected 会被更新为当前值
-    desired = expected + 1;
+    desired = -expected;
 }
 ```
 
@@ -70,8 +70,8 @@ while (!counter.compare_exchange_weak(expected, desired)) {
 此外，原子变量还解决了 CPU 的 OoO（Out-of-Order）问题。OoO 指的是 CPU 为了提高性能，允许某一条指令的操作数好了就提前开跑，而不管这条指令和前后指令的逻辑先后顺序；表现在多线程上，就是一个线程的操作可能会被重排到另一个线程的操作之前，从而导致加了锁也没用。为了解决这个问题，C++ 提供了内存顺序（memory order）来保证原子变量的操作顺序：
 
 - `memory_order_seq_cst`：默认的顺序，保证所有线程看到的操作顺序一致；
-- `memory_order_acquire`：获取操作，保证在此操作之前的所有读写操作都已经完成，常用于数据的“消费者”获取数据；
-- `memory_order_release`：释放操作，保证在此操作之后的所有读写操作都不会被重排到此操作之前，常用于数据的“生产者”发布数据；
+- `memory_order_acquire`：获取操作，本线程中位于它之后的读写不能被重排到它之前；若它读到某个 release 写入的值，则该 release 之前的写入对本线程全部可见，常用于数据的“消费者”获取数据；
+- `memory_order_release`：释放操作，本线程中位于它之前的读写不能被重排到它之后，常用于数据的“生产者”发布数据；
 - `memory_order_relaxed`：放宽顺序，不保证操作顺序一致，但可以提高性能，实际是直面 OoO，只保证原子操作的原子性，因此建议仅在不涉及数据依赖的情况下使用。
 
 ```cpp
@@ -348,7 +348,7 @@ void increment() {
 ```cpp
 #include <semaphore>
 
-template <int T>
+template <std::ptrdiff_t T>
 class CountingSemaphoreGuard {
     std::counting_semaphore<T>& sem;
 public:

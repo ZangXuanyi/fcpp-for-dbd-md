@@ -55,7 +55,7 @@ $$
 
 启发式算法指的是**通过经验、直觉或启发式规则来指导搜索过程，从而找到问题的近似解**。它适用于问题规模较大、或者对解的精度要求不高的情况。优势是实现简单、速度较快；缺点是结果具有随机性，无法保证最优。
 
-下文中的 TSP 指旅行商问题（Traveling Salesman Problem）：给定一组城市和它们之间的距离，要求找到一条最短路径，使旅行商访问每个城市一次并返回起点。TSP 是 NP 完全问题，路径数量极多，常规精确算法（动态规划、分支限界等）在可接受时间内无法求解。
+下文中的 TSP 指旅行商问题（Traveling Salesman Problem）：给定一组城市和它们之间的距离，要求找到一条最短路径，使旅行商访问每个城市一次并返回起点。TSP 是 NP 难问题（其判定版本是 NP 完全的），路径数量极多，常规精确算法（动态规划、分支限界等）在可接受时间内无法求解。
 
 | 算法 | 基本思想 | 特点 |
 | --- | --- | --- |
@@ -114,7 +114,7 @@ public:
 
     double median() const {
         if (max_heap.size() > min_heap.size()) return max_heap.top();
-        return (max_heap.top() + min_heap.top()) / 2.0;
+        return (static_cast<double>(max_heap.top()) + min_heap.top()) / 2.0;
     }
 };
 ```
