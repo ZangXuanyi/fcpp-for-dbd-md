@@ -161,6 +161,7 @@ mjx-container[jax='CHTML'][display='true'] {
 .vp-doc table {
   display: block;
   overflow-x: auto;
+  width: 100%;
 }
 
 .vp-doc div[class*='language-'] {

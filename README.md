@@ -26,7 +26,7 @@ docs/                  站点内容（Markdown）
   index.md             首页
   licence.md           版权与许可
   <chapter>/           每章一个目录
-    index.md           本章导读与小节清单
+    index.md           本章导读与目录
     0N-*.md            各节
     references.md      本章参考文献
 .github/workflows/     自动部署到 GitHub Pages
@@ -34,8 +34,8 @@ docs/                  站点内容（Markdown）
 
 ## 迁移状态
 
-站点框架、主题、搜索、评论与部署流水线已经搭好；章节内容正在从 LaTeX 源稿逐章迁移。
-尚未迁移的章节会在首页与侧边栏中标注为「本章正在迁移」。
+站点框架、主题、搜索、评论与部署流水线已经搭好；第 1 章已迁移上线，其余章节正在从
+LaTeX 源稿逐章迁移。尚未迁移的章节会在首页与侧边栏中标注为「本章正在迁移」。
 
 ## 部署
 
@@ -47,6 +47,8 @@ docs/                  站点内容（Markdown）
 
 ## 许可
 
-- 文字与插图：版权归作者所有，详见[版权与许可](https://book.realkawaiibaka.com/fcpp-for-dbd-md/licence.html)。
-- 站点代码：[AGPL-3.0](./LICENSE)。
-- 原始 LaTeX 源码：见上游仓库。
+- 文字与插图：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
+- 站点代码与插图源文件：[AGPL-3.0](./LICENSE)。
+- 原始 LaTeX 源码：[AGPL-3.0](https://github.com/ZangXuanyi/fcpp-for-dbd/blob/main/LICENSE)；其中的文字内容同样以 CC BY 4.0 发布。
+
+详见[版权与许可](https://book.realkawaiibaka.com/fcpp-for-dbd-md/licence.html)。

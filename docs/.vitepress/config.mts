@@ -71,7 +71,18 @@ export default defineConfig({
     sidebar: [
       {
         text: '正文',
-        items: chapters.map(({ text, link }) => ({ text, link })),
+        items: [
+          {
+            text: '第 1 章　准备C++开发环境',
+            collapsed: false,
+            items: [
+              { text: '本章导读', link: '/setup/' },
+              { text: '1.1 IDE', link: '/setup/01-ide' },
+              { text: '1.2 EC 范式', link: '/setup/02-ec' },
+            ],
+          },
+          ...chapters.slice(1).map(({ text, link }) => ({ text, link })),
+        ],
       },
       {
         text: '关于本站',
@@ -102,8 +113,8 @@ export default defineConfig({
 
     footer: {
       message:
-        '文字与插图版权归作者所有'
-        + ' · 站点代码 <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noreferrer">AGPL-3.0</a>',
+        '文字与插图 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>'
+        + ' · 站点代码与插图源文件 <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noreferrer">AGPL-3.0</a>',
       copyright: '© 2026 臧炫懿',
     },
 
